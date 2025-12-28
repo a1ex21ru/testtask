@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"net/http"
+
 	"testtask/internal/models"
 
 	"github.com/gin-gonic/gin"
@@ -47,6 +48,7 @@ func (h *Handler) Insert(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"error": err.Error(),
 			})
+			return
 		}
 	}
 

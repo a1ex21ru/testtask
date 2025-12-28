@@ -5,8 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"testtask/internal/models"
 	"time"
+
+	"testtask/internal/models"
 
 	"testtask/internal/configs"
 	_ "testtask/migrations"
@@ -96,11 +97,8 @@ func (c *Client) Update(ctx context.Context, wallet models.Wallet) error {
 		WHERE wallet_id = $1;`,
 		tableName)
 
-	tx, err := c.pool.Begin(ctx)
-
-	_, err = c.pool.Exec(ctx, getQuery, wallet.ID, wallet.Amount, wallet.OperationType)
+	_, err := c.pool.Exec(ctx, getQuery, wallet.ID, wallet.Amount, wallet.OperationType)
 	if err != nil {
-		_ = tx.Rollback(ctx)
 		return fmt.Errorf("error updating wallet - %s: %v", fn, err)
 	}
 
@@ -125,7 +123,7 @@ func (c *Client) GetByID(ctx context.Context, uuid uuid.UUID) (*models.Wallet, e
 	)
 
 	if errors.As(err, pgx.ErrNoRows) {
-		return nil, fmt.Errorf("invalid id, %v", err)
+		return nil, fmt.Errorf("wallet not found, %v", err)
 	} else if err != nil {
 		return nil, fmt.Errorf("error getting wallet, %v", err)
 	}

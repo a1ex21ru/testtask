@@ -28,7 +28,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer store.Close(ctx)
+	defer store.Close()
 
 	wService := service.NewService(store)
 	handler := handlers.NewHandler(wService)
