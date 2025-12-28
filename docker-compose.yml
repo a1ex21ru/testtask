@@ -1,0 +1,40 @@
+networks:
+  my-net:
+    driver: bridge
+
+services:
+  postgres:
+    image: docker.io/postgres:16.3
+    container_name: postgres-db
+    hostname: task-postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - my-net
+    volumes:
+      - ./postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: wallet
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d wallet"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  task:
+    build:
+      context: ./
+    container_name: test_task
+    env_file:
+      - config.env
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    networks:
+      - my-net
